@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài kiểm tra tổng hợp · Phonics · C+ Education</title>
+<style>
+  :root{ --bg:#CDEEFF; --bg2:#E8F7FF; --paper:#FFFFFF; --ink:#23264A; --muted:#565C8A; --line:#23264A; --sun:#FFC83D;
+         --ui:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; --kid:'Baloo 2','Segoe UI',system-ui,sans-serif;
+         --ok:#2FBF71; --no:#FF5A5F; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);background-image:radial-gradient(rgba(0,0,0,.05) 2px,transparent 2.5px);background-size:30px 30px;
+       color:var(--ink);font-family:var(--ui);font-size:18px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+  #app{max-width:860px;margin:0 auto;padding:18px clamp(12px,3vw,24px) 60px}
+  h1{font-size:clamp(1.6rem,6vw,2.4rem);margin:.1em 0}
+  h2{font-size:clamp(1.3rem,5vw,1.8rem);margin:0}
+  .lead{color:var(--muted);font-weight:700;margin:.2em 0 0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;padding:.55em 1.2em;font-weight:800;font-size:1.05rem;
+       background:var(--sun);color:#23264A;border:3px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);
+       cursor:pointer;transition:transform .08s,box-shadow .08s;font-family:inherit}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .btn.ghost{background:var(--paper);color:var(--ink)}
+  .btn.small{padding:.35em .8em;font-size:.9rem;border-radius:12px;box-shadow:0 3px 0 var(--line)}
+  .btn.big{font-size:1.25rem;padding:.7em 1.7em;border-radius:20px}
+
+  /* ---- Trang chủ ---- */
+  .hero{background:var(--paper);border:4px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line);padding:clamp(16px,3vw,26px)}
+  .brandbar{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .cplus{flex:none;width:58px;height:58px;display:grid;place-items:center;background:linear-gradient(120deg,#1E7CE8,#33B0FF);color:#fff;
+         font-family:var(--kid);font-weight:800;font-size:1.7rem;border:3px solid var(--line);border-radius:16px;box-shadow:0 3px 0 var(--line)}
+  .field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.95rem;margin:12px 0 2px}
+  .in{font:inherit;font-weight:700;padding:.55em .8em;border:3px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);max-width:420px}
+  .hintcard{background:var(--bg2);border:3px dashed var(--line);border-radius:14px;padding:10px 14px;font-weight:700;color:var(--muted);text-align:center;margin:14px 0}
+  .parts-ov{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .parts-ov .pv{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 3px 0 var(--line)}
+  .parts-ov .pv .ic{width:42px;height:42px;flex:none;display:grid;place-items:center;font-size:1.3rem;background:var(--tb,#eef);border:3px solid var(--line);border-radius:11px}
+  .parts-ov .pv b{line-height:1.12}.parts-ov .pv span{display:block;color:var(--muted);font-weight:700;font-size:.85rem}
+  .start-row{display:flex;justify-content:center;flex-wrap:wrap;margin:22px 0 8px}
+  .foot{text-align:center;color:var(--muted);font-weight:700;margin-top:18px;font-size:.9rem}
+
+  /* ---- Khung làm bài ---- */
+  .g-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .wrap{max-width:760px;margin:0 auto}
+  .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:8px}
+  .chip{display:inline-flex;align-items:center;gap:8px;font-weight:800;background:var(--tb,#fff);border:3px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:0 4px 0 var(--line)}
+  .count{font-weight:800;color:var(--muted)}
+  .bar{height:14px;background:var(--paper);border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:2px 0 16px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#1E7CE8,#33B0FF);width:0;transition:width .25s}
+  .ask{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:var(--paper);
+       border:4px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line);padding:22px 16px;margin-bottom:16px;min-height:150px}
+  .ask .q{font-weight:800;color:var(--muted)}
+  .emoBig{font-size:clamp(4rem,16vw,6.4rem);line-height:1}
+  .emoBig img,.opt .emo img{width:1em;height:1em;object-fit:contain;vertical-align:-.1em}
+  .wordBig{font-family:var(--kid);font-weight:700;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1.1}
+  .viBig{font-weight:800;font-size:clamp(1.6rem,6vw,2.4rem)}
+  .play{font-size:1.2rem;padding:.7em 1.4em}.play .big{font-size:1.8rem}
+  .opts{display:grid;gap:14px}
+  .opts.pic{grid-template-columns:repeat(2,1fr)}
+  .opts.text{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .opt{cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;background:var(--paper);color:var(--ink);
+       border:4px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:16px 14px;min-height:92px;font-weight:800;
+       transition:transform .08s,box-shadow .08s;font-family:inherit}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+  .opt .emo{font-size:clamp(3rem,12vw,4.4rem);line-height:1}
+  .opt .tw{font-family:var(--kid);font-weight:700;font-size:clamp(1.5rem,6vw,2rem)}
+  .opt .tv{font-weight:800;font-size:clamp(1.15rem,4.5vw,1.4rem)}
+  .opt.done{cursor:default}
+  .opt.correct{background:var(--ok);color:#fff;border-color:#1b7d48}
+  .opt.correct::after{content:"✓";margin-left:6px}
+  .opt.wrong{background:var(--no);color:#fff;border-color:#b23338}
+  .opt.wrong::after{content:"✗";margin-left:6px}
+  /* ô gõ chữ */
+  .type-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .tin{font:inherit;font-family:var(--kid);font-weight:700;font-size:clamp(1.6rem,7vw,2.4rem);text-align:center;letter-spacing:1px;
+       padding:.35em .6em;border:4px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);width:min(440px,92%);box-shadow:0 5px 0 var(--line)}
+  .tin:focus{outline:none;border-color:#1E7CE8}
+  .tin.ok{border-color:#1b7d48;background:#eafff2;color:#1b7d48}
+  .tin.no{border-color:#b23338;background:#fff0f0;color:#b23338}
+  /* ô chữ cái (gõ từng chữ) */
+  .cells{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(560px,96%)}
+  .cellinput{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;font-size:16px;z-index:2;cursor:text}
+  .cell{width:clamp(34px,10vw,54px);height:clamp(44px,13vw,66px);display:grid;place-items:center;background:#fff;border:3px solid var(--line);
+        border-radius:12px;font-family:var(--kid);font-weight:700;font-size:clamp(1.4rem,6vw,2.1rem);box-shadow:0 4px 0 var(--line);color:var(--ink)}
+  .cell.gap{border-style:dashed;opacity:.45;box-shadow:none}
+  .cell.active{border-color:#1E7CE8;box-shadow:0 0 0 3px rgba(30,124,232,.25),0 4px 0 var(--line)}
+  .cell.ok,.cell.reveal{background:#eafff2;border-color:#1b7d48;color:#1b7d48}
+  .cell.bad{background:#fff0f0;border-color:#b23338;color:#b23338}
+  .tries{min-height:1.4em;font-weight:800;text-align:center}.tries.no{color:#b23338}
+  /* phần nói (mic) */
+  .speak-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .btn.mic{font-size:1.3rem;padding:.8em 1.7em;background:#FF5A8A;color:#fff}
+  .btn.mic.live{animation:pulse 1s infinite}
+  .btn.mic:disabled{opacity:.6;cursor:default}
+  @keyframes pulse{0%,100%{box-shadow:0 4px 0 var(--line)}50%{box-shadow:0 4px 0 var(--line),0 0 0 7px rgba(255,90,138,.3)}}
+  .heard{min-height:1.4em;font-weight:800;text-align:center;color:var(--muted);max-width:520px}
+  .heard.ok{color:#1b7d48}.heard.no{color:#b23338}
+  .speak-alt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  /* phần sắp xếp chữ */
+  .arr-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:60px}
+  .slot{width:clamp(38px,11vw,58px);height:clamp(48px,14vw,70px);display:grid;place-items:center;background:#fff;border:3px dashed var(--line);
+        border-radius:12px;font-family:var(--kid);font-weight:700;font-size:clamp(1.5rem,6vw,2.1rem);color:var(--ink);cursor:pointer}
+  .slot.filled{border-style:solid;box-shadow:0 4px 0 var(--line)}
+  .slot.gap{border:none;background:transparent;cursor:default}
+  .slot.ok,.slot.reveal{background:#eafff2;border-style:solid;border-color:#1b7d48;color:#1b7d48}
+  .slot.bad{background:#fff0f0;border-style:solid;border-color:#b23338;color:#b23338}
+  .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:56px}
+  .tile{width:clamp(44px,12vw,62px);height:clamp(48px,13vw,66px);display:grid;place-items:center;background:var(--sun);border:3px solid var(--line);
+        border-radius:14px;box-shadow:0 5px 0 var(--line);font-family:var(--kid);font-weight:800;font-size:clamp(1.6rem,6vw,2.1rem);color:#23264A;cursor:pointer;transition:transform .08s,box-shadow .08s}
+  .tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+  .tile.used{opacity:.25;pointer-events:none}
+  .arr-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .qfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .fb{font-weight:800;font-size:1.1rem}.fb.ok{color:#1b7d48}.fb.no{color:#b23338}
+
+  /* ---- Kết quả ---- */
+  .idrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-weight:700;margin:0 0 12px}
+  .scoreBig{text-align:center;background:linear-gradient(120deg,#1E7CE8,#33B0FF);color:#fff;border:4px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line);padding:20px;margin-bottom:18px}
+  .scoreBig .big{font-size:clamp(2.6rem,10vw,4rem);font-weight:800;line-height:1}
+  .scoreBig .stars{font-size:2rem;letter-spacing:4px;margin:6px 0}
+  .scoreBig .lv{font-weight:800;font-size:1.2rem}
+  .rows{display:flex;flex-direction:column;gap:12px}
+  .row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px 14px}
+  .row .pico{font-size:1.8rem;width:50px;height:50px;display:grid;place-items:center;background:var(--tb,#EEF5FF);border:3px solid var(--line);border-radius:14px}
+  .row .pname{font-weight:800;line-height:1.15}
+  .row .pmini{font-weight:700;color:var(--muted);font-size:.85rem}
+  .row .track{height:10px;background:var(--bg2);border-radius:999px;overflow:hidden;margin-top:6px}
+  .row .track>i{display:block;height:100%;width:0;background:var(--ok)}
+  .row.weak .track>i{background:#FF9F1C}
+  .row .pright{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .row .psc{font-weight:800;font-size:1.25rem}
+  .row .tag{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFF0D6;color:#8a5a00;border:2px solid #E7A200}
+  .row .tag.ok{background:#DFF6E8;color:#1b7d48;border-color:#2FBF71}
+  .note{background:#FFF8D6;border:3px dashed #E7A200;border-radius:16px;padding:12px 16px;font-weight:700;color:#7a5600;margin:18px 0;text-align:center}
+
+  .confetti{position:fixed;top:-20px;width:12px;height:12px;z-index:999;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+  @media (prefers-reduced-motion:reduce){.btn,.opt,.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const DEFAULT_LESSONS = [
+  {id:'l1',n:1,stage:1,name:'Letter Aa',letter:'Aa',sound:'/æ/',color:'#FF5A5F',words:[{w:'apple',ipa:'/ˈæp.əl/',vi:'Quả táo',e:'🍎'},{w:'ant',ipa:'/ænt/',vi:'Con kiến',e:'🐜'},{w:'axe',ipa:'/æks/',vi:'Cây rìu',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2246%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%2266%22%20rx%3D%224%22%20fill%3D%22%23b9833f%22%2F%3E%3Cpath%20d%3D%22M50%2020%20q22%202%2030%2016%20q-10%2010%20-30%208%20Z%22%20fill%3D%22%23c9ced6%22%2F%3E%3Cpath%20d%3D%22M50%2020%20q22%202%2030%2016%20q-10%2010%20-30%208%20Z%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2020%20l0%2032%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'alligator',ipa:'/ˈæl.ɪ.ɡeɪ.tər/',vi:'Con cá sấu',e:'🐊'}]},
+  {id:'l2',n:2,stage:1,name:'Letter Bb',letter:'Bb',sound:'/b/',color:'#3A86FF',words:[{w:'bag',ipa:'/bæɡ/',vi:'Chiếc cặp / Ba lô',e:'🎒'},{w:'bat',ipa:'/bæt/',vi:'Gậy bóng chày',e:'🏏'},{w:'boy',ipa:'/bɔɪ/',vi:'Cậu bé',e:'👦'},{w:'ball',ipa:'/bɔːl/',vi:'Quả bóng',e:'⚽'}]},
+  {id:'l3',n:3,stage:1,name:'Letter Cc',letter:'Cc',sound:'/k/',color:'#FFBE0B',words:[{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'cup',ipa:'/kʌp/',vi:'Cái cốc',e:'☕'},{w:'car',ipa:'/kɑːr/',vi:'Xe ô tô',e:'🚗'},{w:'cap',ipa:'/kæp/',vi:'Mũ lưỡi trai',e:'🧢'}]},
+  {id:'l4',n:4,stage:1,name:'Letter Dd',letter:'Dd',sound:'/d/',color:'#22B573',words:[{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'duck',ipa:'/dʌk/',vi:'Con vịt',e:'🦆'},{w:'doll',ipa:'/dɒl/',vi:'Búp bê',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%235a3b2e%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Crect%20x%3D%2236%22%20y%3D%2278%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23f6b8c6%22%2F%3E%20%3Crect%20x%3D%2256%22%20y%3D%2278%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23f6b8c6%22%2F%3E%20%3Cpath%20d%3D%22M28%2084h16v6H28z%22%20fill%3D%22%236c3fb5%22%2F%3E%3Cpath%20d%3D%22M56%2084h16v6H56z%22%20fill%3D%22%236c3fb5%22%2F%3E%20%3Cpath%20d%3D%22M50%2044%20L74%2084%20H26%20Z%22%20fill%3D%22%23ff5d8f%22%2F%3E%20%3Cpath%20d%3D%22M38%2052%20L22%2070%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2272%22%20r%3D%225%22%20fill%3D%22%23ffd8a8%22%2F%3E%20%3Cpath%20d%3D%22M62%2052%20L78%2070%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2272%22%20r%3D%225%22%20fill%3D%22%23ffd8a8%22%2F%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2230%22%20r%3D%2220%22%20fill%3D%22%23ffd8a8%22%2F%3E%20%3Cpath%20d%3D%22M30%2028%20a20%2020%200%200%201%2040%200%20q-20%20-14%20-40%200%20Z%22%20fill%3D%22%238a5a3c%22%2F%3E%20%3Ccircle%20cx%3D%2243%22%20cy%3D%2231%22%20r%3D%222.6%22%20fill%3D%22%235a3b2e%22%20stroke%3D%22none%22%2F%3E%20%3Ccircle%20cx%3D%2257%22%20cy%3D%2231%22%20r%3D%222.6%22%20fill%3D%22%235a3b2e%22%20stroke%3D%22none%22%2F%3E%20%3Ccircle%20cx%3D%2238%22%20cy%3D%2237%22%20r%3D%223%22%20fill%3D%22%23ff9db0%22%20stroke%3D%22none%22%2F%3E%20%3Ccircle%20cx%3D%2262%22%20cy%3D%2237%22%20r%3D%223%22%20fill%3D%22%23ff9db0%22%20stroke%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M44%2040%20q6%206%2012%200%22%20fill%3D%22none%22%20stroke-width%3D%222.6%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'door',ipa:'/dɔːr/',vi:'Cánh cửa',e:'🚪'}]},
+  {id:'l5',n:5,stage:1,name:'Review 1 (Blending)',letter:'Ôn 1',sound:'/æ b k d/',color:'#8338EC',words:[{w:'bat',ipa:'/bæt/',vi:'Gậy bóng chày',e:'🏏'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'bag',ipa:'/bæɡ/',vi:'Cái cặp',e:'🎒'},{w:'cap',ipa:'/kæp/',vi:'Cái mũ',e:'🧢'}]},
+  {id:'l6',n:6,stage:1,name:'Letter Ee',letter:'Ee',sound:'/e/',color:'#FF8C42',words:[{w:'egg',ipa:'/eɡ/',vi:'Quả trứng',e:'🥚'},{w:'elephant',ipa:'/ˈel.ɪ.fənt/',vi:'Con voi',e:'🐘'},{w:'elbow',ipa:'/ˈel.bəʊ/',vi:'Khuỷu tay',e:'💪'},{w:'exit',ipa:'/ˈek.sɪt/',vi:'Lối thoát',e:'🚪'}]},
+  {id:'l7',n:7,stage:1,name:'Letter Ff',letter:'Ff',sound:'/f/',color:'#EF476F',words:[{w:'fish',ipa:'/fɪʃ/',vi:'Con cá',e:'🐟'},{w:'fan',ipa:'/fæn/',vi:'Cái quạt',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%232b2b3a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M109.0%2064.8%20A62%2062%200%200%200%2096.1%2042.5%20L55.2%2079.3%20A7%207%200%200%201%2056.7%2081.8%20Z%22%20fill%3D%22%23ff6b6b%22%2F%3E%3Cpath%20d%3D%22M96.1%2042.5%20A62%2062%200%200%200%2075.2%2027.4%20L52.8%2077.6%20A7%207%200%200%201%2055.2%2079.3%20Z%22%20fill%3D%22%23ffd93d%22%2F%3E%3Cpath%20d%3D%22M75.2%2027.4%20A62%2062%200%200%200%2050.0%2022.0%20L50.0%2077.0%20A7%207%200%200%201%2052.8%2077.6%20Z%22%20fill%3D%22%234dabf7%22%2F%3E%3Cpath%20d%3D%22M50.0%2022.0%20A62%2062%200%200%200%2024.8%2027.4%20L47.2%2077.6%20A7%207%200%200%201%2050.0%2077.0%20Z%22%20fill%3D%22%2351cf66%22%2F%3E%3Cpath%20d%3D%22M24.8%2027.4%20A62%2062%200%200%200%203.9%2042.5%20L44.8%2079.3%20A7%207%200%200%201%2047.2%2077.6%20Z%22%20fill%3D%22%23ff922b%22%2F%3E%3Cpath%20d%3D%22M3.9%2042.5%20A62%2062%200%200%200%20-9.0%2064.8%20L43.3%2081.8%20A7%207%200%200%201%2044.8%2079.3%20Z%22%20fill%3D%22%23b197fc%22%2F%3E%20%3Cpath%20d%3D%22M109.0%2064.8%20A62%2062%200%200%200%20-9.0%2064.8%22%20fill%3D%22none%22%2F%3E%20%3Cline%20x1%3D%2257.6%22%20y1%3D%2281.5%22%20x2%3D%22109.0%22%20y2%3D%2264.8%22%2F%3E%3Cline%20x1%3D%2255.9%22%20y1%3D%2278.6%22%20x2%3D%2296.1%22%20y2%3D%2242.5%22%2F%3E%3Cline%20x1%3D%2253.3%22%20y1%3D%2276.7%22%20x2%3D%2275.2%22%20y2%3D%2227.4%22%2F%3E%3Cline%20x1%3D%2250.0%22%20y1%3D%2276.0%22%20x2%3D%2250.0%22%20y2%3D%2222.0%22%2F%3E%3Cline%20x1%3D%2246.7%22%20y1%3D%2276.7%22%20x2%3D%2224.8%22%20y2%3D%2227.4%22%2F%3E%3Cline%20x1%3D%2244.1%22%20y1%3D%2278.6%22%20x2%3D%223.9%22%20y2%3D%2242.5%22%2F%3E%3Cline%20x1%3D%2242.4%22%20y1%3D%2281.5%22%20x2%3D%22-9.0%22%20y2%3D%2264.8%22%2F%3E%20%3Cline%20x1%3D%2250%22%20y1%3D%2284%22%20x2%3D%2250%22%20y2%3D%2295%22%2F%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2284%22%20r%3D%225.5%22%20fill%3D%22%232b2b3a%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'frog',ipa:'/frɒɡ/',vi:'Con ếch',e:'🐸'},{w:'fox',ipa:'/fɒks/',vi:'Con cáo',e:'🦊'}]},
+  {id:'l8',n:8,stage:1,name:'Letter Gg',letter:'Gg',sound:'/ɡ/',color:'#06AED5',words:[{w:'girl',ipa:'/ɡɜːl/',vi:'Bé gái',e:'👧'},{w:'goat',ipa:'/ɡəʊt/',vi:'Con dê',e:'🐐'},{w:'gate',ipa:'/ɡeɪt/',vi:'Cánh cổng',e:'🚧'},{w:'gorilla',ipa:'/ɡəˈrɪl.ə/',vi:'Khỉ đột',e:'🦍'}]},
+  {id:'l9',n:9,stage:1,name:'Letter Hh',letter:'Hh',sound:'/h/',color:'#FF5A5F',words:[{w:'hat',ipa:'/hæt/',vi:'Cái mũ',e:'🎩'},{w:'hen',ipa:'/hen/',vi:'Gà mái',e:'🐔'},{w:'hand',ipa:'/hænd/',vi:'Bàn tay',e:'✋'},{w:'house',ipa:'/haʊs/',vi:'Ngôi nhà',e:'🏠'}]},
+  {id:'l10',n:10,stage:1,name:'Review 2',letter:'Ôn 2',sound:'/e f g h/',color:'#3A86FF',words:[{w:'hen',ipa:'/hen/',vi:'Gà mái',e:'🐔'},{w:'hat',ipa:'/hæt/',vi:'Cái mũ',e:'🎩'},{w:'frog',ipa:'/frɒɡ/',vi:'Con ếch',e:'🐸'},{w:'goat',ipa:'/ɡəʊt/',vi:'Con dê',e:'🐐'}]},
+  {id:'l11',n:11,stage:1,name:'Letter Ii',letter:'Ii',sound:'/ɪ/',color:'#FFBE0B',words:[{w:'iguana',ipa:'/ɪˈɡwɑː.nə/',vi:'Kỳ nhông',e:'🦎'},{w:'insect',ipa:'/ˈɪn.sekt/',vi:'Côn trùng',e:'🐛'},{w:'igloo',ipa:'/ˈɪɡ.luː/',vi:'Nhà băng',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%236f87a8%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Cline%20x1%3D%224%22%20y1%3D%2280%22%20x2%3D%2296%22%20y2%3D%2280%22%20stroke%3D%22%23cfe3f5%22%20stroke-width%3D%226%22%2F%3E%20%3Cpath%20d%3D%22M14%2080%20a36%2036%200%200%201%2072%200%20Z%22%20fill%3D%22%23eaf4ff%22%2F%3E%20%3Cpath%20d%3D%22M14%2080%20a36%2036%200%200%201%2072%200%22%20fill%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M22%2062%20a28%2028%200%200%201%2056%200%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%20%3Cpath%20d%3D%22M28%2048%20a22%2022%200%200%201%2044%200%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2238%22%20y1%3D%2280%22%20x2%3D%2238%22%20y2%3D%2262%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2262%22%20y1%3D%2280%22%20x2%3D%2262%22%20y2%3D%2262%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2231%22%20y1%3D%2262%22%20x2%3D%2231%22%20y2%3D%2248%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2250%22%20y1%3D%2262%22%20x2%3D%2250%22%20y2%3D%2248%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2269%22%20y1%3D%2262%22%20x2%3D%2269%22%20y2%3D%2248%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2240%22%20y1%3D%2248%22%20x2%3D%2240%22%20y2%3D%2234%22%20stroke-width%3D%222%22%2F%3E%20%3Cline%20x1%3D%2260%22%20y1%3D%2248%22%20x2%3D%2260%22%20y2%3D%2234%22%20stroke-width%3D%222%22%2F%3E%20%3Cpath%20d%3D%22M38%2080%20v-12%20a12%2012%200%200%201%2024%200%20v12%20Z%22%20fill%3D%22%23bcd6f0%22%2F%3E%20%3Cpath%20d%3D%22M38%2080%20v-12%20a12%2012%200%200%201%2024%200%22%20fill%3D%22none%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'ink',ipa:'/ɪŋk/',vi:'Lọ mực',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%2324304a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Crect%20x%3D%2230%22%20y%3D%2220%22%20width%3D%2240%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%233a4a6b%22%2F%3E%20%3Crect%20x%3D%2240%22%20y%3D%2230%22%20width%3D%2220%22%20height%3D%228%22%20fill%3D%22%239fb3d1%22%2F%3E%20%3Cpath%20d%3D%22M26%2044%20a8%208%200%200%201%208%20-6%20h32%20a8%208%200%200%201%208%206%20l3%2030%20a10%2010%200%200%201%20-10%2011%20H33%20a10%2010%200%200%201%20-10%20-11%20Z%22%20fill%3D%22%23dce8fb%22%2F%3E%20%3CclipPath%20id%3D%22b%22%3E%3Cpath%20d%3D%22M26%2044%20a8%208%200%200%201%208%20-6%20h32%20a8%208%200%200%201%208%206%20l3%2030%20a10%2010%200%200%201%20-10%2011%20H33%20a10%2010%200%200%201%20-10%20-11%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url%28%23b%29%22%20stroke%3D%22none%22%3E%3Cpath%20d%3D%22M24%2060%20q13%20-7%2026%200%20t26%200%20v32%20H24%20Z%22%20fill%3D%22%231b3a8f%22%2F%3E%3C%2Fg%3E%20%3Cpath%20d%3D%22M24%2060%20q13%20-7%2026%200%20t26%200%22%20fill%3D%22none%22%20stroke%3D%22%2324304a%22%20stroke-width%3D%222.4%22%2F%3E%20%3Cellipse%20cx%3D%2242%22%20cy%3D%2270%22%20rx%3D%225%22%20ry%3D%227%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.5%22%20stroke%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M82%2040%20q6%208%200%2016%20q-6%20-8%200%20-16%20Z%22%20fill%3D%22%231b3a8f%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'}]},
+  {id:'l12',n:12,stage:1,name:'Letter Jj',letter:'Jj',sound:'/dʒ/',color:'#22B573',words:[{w:'jam',ipa:'/dʒæm/',vi:'Mứt hoa quả',e:'🍓'},{w:'jet',ipa:'/dʒet/',vi:'Máy bay phản lực',e:'✈️'},{w:'jug',ipa:'/dʒʌɡ/',vi:'Cái bình',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%23355a7a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M34%2030%20h28%20a6%206%200%200%201%206%206%20l4%2040%20a10%2010%200%200%201%20-10%2011%20H34%20a10%2010%200%200%201%20-10%20-11%20l4%20-40%20a6%206%200%200%201%206%20-6%20Z%22%20fill%3D%22%23bfe0f5%22%2F%3E%3Cpath%20d%3D%22M34%2030%20q-4%20-8%204%20-10%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M68%2040%20q14%202%2014%2016%20q0%2014%20-14%2016%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M26%2054%20h48%22%20fill%3D%22none%22%20stroke-width%3D%222.4%22%2F%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2266%22%20rx%3D%225%22%20ry%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'juice',ipa:'/dʒuːs/',vi:'Nước ép',e:'🧃'}]},
+  {id:'l13',n:13,stage:1,name:'Letter Kk & Ll',letter:'Kk Ll',sound:'/k/ /l/',color:'#8338EC',words:[{w:'kite',ipa:'/kaɪt/',vi:'Con diều',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%232b2b3a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M50%2010%20L74%2042%20L50%2074%20L26%2042%20Z%22%20fill%3D%22%23ff6b6b%22%2F%3E%3Cpath%20d%3D%22M50%2010%20L50%2074%20M26%2042%20L74%2042%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M26%2042%20L50%2042%20L50%2010%20Z%22%20fill%3D%22%23ffd93d%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M74%2042%20L50%2042%20L50%2074%20Z%22%20fill%3D%22%234dabf7%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2010%20L74%2042%20L50%2074%20L26%2042%20Z%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2074%20q-6%208%204%2012%20q-10%204%20-4%2012%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'king',ipa:'/kɪŋ/',vi:'Nhà vua',e:'🤴'},{w:'lion',ipa:'/ˈlaɪ.ən/',vi:'Sư tử',e:'🦁'},{w:'lamp',ipa:'/læmp/',vi:'Đèn bàn',e:'💡'}]},
+  {id:'l14',n:14,stage:1,name:'Letter Mm & Nn',letter:'Mm Nn',sound:'/m/ /n/',color:'#FF8C42',words:[{w:'monkey',ipa:'/ˈmʌŋ.ki/',vi:'Con khỉ',e:'🐵'},{w:'mop',ipa:'/mɒp/',vi:'Cây lau nhà',e:'🧹'},{w:'nut',ipa:'/nʌt/',vi:'Hạt dẻ',e:'🥜'},{w:'nest',ipa:'/nest/',vi:'Tổ chim',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%236b4a2a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M14%2058%20q36%20-22%2072%200%20q2%2024%20-36%2024%20q-38%200%20-36%20-24%20Z%22%20fill%3D%22%23a9712f%22%2F%3E%3Cellipse%20cx%3D%2242%22%20cy%3D%2256%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f3f0e6%22%2F%3E%3Cellipse%20cx%3D%2258%22%20cy%3D%2256%22%20rx%3D%229%22%20ry%3D%2211%22%20fill%3D%22%23f3f0e6%22%2F%3E%3Cpath%20d%3D%22M14%2058%20q36%20-14%2072%200%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M20%2064%20q30%20-10%2060%200%20M18%2072%20q32%20-8%2064%200%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'}]},
+  {id:'l15',n:15,stage:1,name:'Letter Oo',letter:'Oo',sound:'/ɒ/',color:'#EF476F',words:[{w:'octopus',ipa:'/ˈɒk.tə.pəs/',vi:'Bạch tuộc',e:'🐙'},{w:'ox',ipa:'/ɒks/',vi:'Con bò tót',e:'🐂'},{w:'olive',ipa:'/ˈɒl.ɪv/',vi:'Quả ô liu',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%233b5a2a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2260%22%20rx%3D%2218%22%20ry%3D%2224%22%20fill%3D%22%238fae3a%22%2F%3E%3Cellipse%20cx%3D%2244%22%20cy%3D%2252%22%20rx%3D%225%22%20ry%3D%227%22%20fill%3D%22%23fff%22%20opacity%3D%22.45%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2036%20q0%20-16%2016%20-22%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M66%2014%20q10%202%2010%2012%20q-10%200%20-10%20-12%20Z%22%20fill%3D%22%237fa33a%22%2F%3E%3Cpath%20d%3D%22M58%2026%20q10%200%2012%20-8%20q-10%20-2%20-12%208%20Z%22%20fill%3D%22%237fa33a%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'otter',ipa:'/ˈɒt.ər/',vi:'Rái cá',e:'🦦'}]},
+  {id:'l16',n:16,stage:1,name:'Assessment 1',letter:'KT 1',sound:'/æ → ɒ/',color:'#06AED5',words:[{w:'apple',ipa:'/ˈæp.əl/',vi:'Quả táo',e:'🍎'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'fish',ipa:'/fɪʃ/',vi:'Con cá',e:'🐟'},{w:'lion',ipa:'/ˈlaɪ.ən/',vi:'Sư tử',e:'🦁'},{w:'mop',ipa:'/mɒp/',vi:'Lau nhà',e:'🧹'}]},
+  {id:'l17',n:17,stage:2,name:'Letter Pp & Qq',letter:'Pp Qq',sound:'/p/ /kw/',color:'#FF5A5F',words:[{w:'pen',ipa:'/pen/',vi:'Bút mực',e:'🖊️'},{w:'pig',ipa:'/pɪɡ/',vi:'Con lợn',e:'🐷'},{w:'queen',ipa:'/kwiːn/',vi:'Nữ hoàng',e:'👸'},{w:'quiet',ipa:'/ˈkwaɪ.ət/',vi:'Yên lặng',e:'🤫'}]},
+  {id:'l18',n:18,stage:2,name:'Letter Rr & Ss',letter:'Rr Ss',sound:'/r/ /s/',color:'#3A86FF',words:[{w:'rabbit',ipa:'/ˈræb.ɪt/',vi:'Con thỏ',e:'🐰'},{w:'red',ipa:'/red/',vi:'Màu đỏ',e:'🔴'},{w:'sun',ipa:'/sʌn/',vi:'Mặt trời',e:'☀️'},{w:'sock',ipa:'/sɒk/',vi:'Chiếc tất',e:'🧦'}]},
+  {id:'l19',n:19,stage:2,name:'Letter Tt & Uu',letter:'Tt Uu',sound:'/t/ /ʌ/',color:'#FFBE0B',words:[{w:'tiger',ipa:'/ˈtaɪ.ɡər/',vi:'Con hổ',e:'🐯'},{w:'top',ipa:'/tɒp/',vi:'Con quay',e:'🌀'},{w:'umbrella',ipa:'/ʌmˈbrel.ə/',vi:'Cái ô',e:'☂️'},{w:'up',ipa:'/ʌp/',vi:'Đi lên',e:'⬆️'}]},
+  {id:'l20',n:20,stage:2,name:'Letter Vv & Ww',letter:'Vv Ww',sound:'/v/ /w/',color:'#22B573',words:[{w:'van',ipa:'/væn/',vi:'Xe tải nhỏ',e:'🚐'},{w:'vet',ipa:'/vet/',vi:'Bác sĩ thú y',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%2330506b%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M30%2020%20v26%20a20%2020%200%200%200%2040%200%20v-26%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2218%22%20r%3D%224%22%20fill%3D%22%234a7aa0%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2218%22%20r%3D%224%22%20fill%3D%22%234a7aa0%22%2F%3E%3Cpath%20d%3D%22M50%2066%20v8%20a12%2012%200%200%200%2024%200%20v-6%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%2212%22%20fill%3D%22%235aa0c8%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%225%22%20fill%3D%22%2330506b%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'watch',ipa:'/wɒtʃ/',vi:'Đồng hồ',e:'⌚'},{w:'window',ipa:'/ˈwɪn.dəʊ/',vi:'Cửa sổ',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2220%22%20y%3D%2216%22%20width%3D%2260%22%20height%3D%2268%22%20rx%3D%224%22%20fill%3D%22%23bfe0f5%22%2F%3E%3Cpath%20d%3D%22M50%2016%20v68%20M20%2050%20h60%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M28%2026%20l16%2016%20M28%2042%20l8%208%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2216%22%20width%3D%2260%22%20height%3D%2268%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'}]},
+  {id:'l21',n:21,stage:2,name:'Letter Xx, Yy, Zz',letter:'Xx Zz',sound:'/ks j z/',color:'#8338EC',words:[{w:'box',ipa:'/bɒks/',vi:'Chiếc hộp',e:'📦'},{w:'fox',ipa:'/fɒks/',vi:'Con cáo',e:'🦊'},{w:'yak',ipa:'/jæk/',vi:'Bò Tây Tạng',e:'🐃'},{w:'zip',ipa:'/zɪp/',vi:'Khóa kéo',e:'🤐'}]},
+  {id:'l22',n:22,stage:2,name:'5 Short Vowels',letter:'5 âm',sound:'/æ e ɪ ɒ ʌ/',color:'#FF8C42',words:[{w:'apple',ipa:'/ˈæp.əl/',vi:'Quả táo',e:'🍎'},{w:'egg',ipa:'/eɡ/',vi:'Quả trứng',e:'🥚'},{w:'ink',ipa:'/ɪŋk/',vi:'Lọ mực',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%2324304a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Crect%20x%3D%2230%22%20y%3D%2220%22%20width%3D%2240%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%233a4a6b%22%2F%3E%20%3Crect%20x%3D%2240%22%20y%3D%2230%22%20width%3D%2220%22%20height%3D%228%22%20fill%3D%22%239fb3d1%22%2F%3E%20%3Cpath%20d%3D%22M26%2044%20a8%208%200%200%201%208%20-6%20h32%20a8%208%200%200%201%208%206%20l3%2030%20a10%2010%200%200%201%20-10%2011%20H33%20a10%2010%200%200%201%20-10%20-11%20Z%22%20fill%3D%22%23dce8fb%22%2F%3E%20%3CclipPath%20id%3D%22b%22%3E%3Cpath%20d%3D%22M26%2044%20a8%208%200%200%201%208%20-6%20h32%20a8%208%200%200%201%208%206%20l3%2030%20a10%2010%200%200%201%20-10%2011%20H33%20a10%2010%200%200%201%20-10%20-11%20Z%22%2F%3E%3C%2FclipPath%3E%20%3Cg%20clip-path%3D%22url%28%23b%29%22%20stroke%3D%22none%22%3E%3Cpath%20d%3D%22M24%2060%20q13%20-7%2026%200%20t26%200%20v32%20H24%20Z%22%20fill%3D%22%231b3a8f%22%2F%3E%3C%2Fg%3E%20%3Cpath%20d%3D%22M24%2060%20q13%20-7%2026%200%20t26%200%22%20fill%3D%22none%22%20stroke%3D%22%2324304a%22%20stroke-width%3D%222.4%22%2F%3E%20%3Cellipse%20cx%3D%2242%22%20cy%3D%2270%22%20rx%3D%225%22%20ry%3D%227%22%20fill%3D%22%23ffffff%22%20opacity%3D%22.5%22%20stroke%3D%22none%22%2F%3E%20%3Cpath%20d%3D%22M82%2040%20q6%208%200%2016%20q-6%20-8%200%20-16%20Z%22%20fill%3D%22%231b3a8f%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'ox',ipa:'/ɒks/',vi:'Con bò tót',e:'🐂'},{w:'umbrella',ipa:'/ʌmˈbrel.ə/',vi:'Cái ô',e:'☂️'}]},
+  {id:'l23',n:23,stage:2,name:'Contrast /æ/ vs /e/',letter:'æ / e',sound:'/æ/ vs /e/',color:'#EF476F',words:[{w:'pan',ipa:'/pæn/',vi:'Cái chảo',e:'🍳'},{w:'pen',ipa:'/pen/',vi:'Cái bút',e:'🖊️'},{w:'bad',ipa:'/bæd/',vi:'Xấu',e:'👎'},{w:'bed',ipa:'/bed/',vi:'Cái giường',e:'🛏️'},{w:'man',ipa:'/mæn/',vi:'Đàn ông',e:'👨'},{w:'men',ipa:'/men/',vi:'Nhiều người',e:'👬'}]},
+  {id:'l24',n:24,stage:2,name:'Contrast /ɪ/ vs /e/',letter:'ɪ / e',sound:'/ɪ/ vs /e/',color:'#06AED5',words:[{w:'pin',ipa:'/pɪn/',vi:'Cái ghim',e:'📌'},{w:'pen',ipa:'/pen/',vi:'Cái bút',e:'🖊️'},{w:'bin',ipa:'/bɪn/',vi:'Thùng rác',e:'🗑️'},{w:'bed',ipa:'/bed/',vi:'Cái giường',e:'🛏️'},{w:'sit',ipa:'/sɪt/',vi:'Ngồi',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2234%22%20y%3D%2218%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23d98b45%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2250%22%20width%3D%2242%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23b9833f%22%2F%3E%3Cpath%20d%3D%22M34%2062%20v24%20M68%2062%20v24%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M68%2018%20v44%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'set',ipa:'/set/',vi:'Bộ / Sắp đặt',e:'🎬'}]},
+  {id:'l25',n:25,stage:2,name:'Beginning Sounds 1',letter:'Đầu 1',sound:'/b k d f p s/',color:'#FF5A5F',words:[{w:'bat',ipa:'/bæt/',vi:'Cây gậy',e:'🏏'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'fox',ipa:'/fɒks/',vi:'Con cáo',e:'🦊'},{w:'pig',ipa:'/pɪɡ/',vi:'Con lợn',e:'🐷'},{w:'sun',ipa:'/sʌn/',vi:'Mặt trời',e:'☀️'}]},
+  {id:'l26',n:26,stage:2,name:'Beginning Sounds 2',letter:'Đầu 2',sound:'/v w k l m/',color:'#3A86FF',words:[{w:'van',ipa:'/væn/',vi:'Xe tải',e:'🚐'},{w:'watch',ipa:'/wɒtʃ/',vi:'Đồng hồ',e:'⌚'},{w:'king',ipa:'/kɪŋ/',vi:'Nhà vua',e:'🤴'},{w:'lion',ipa:'/ˈlaɪ.ən/',vi:'Sư tử',e:'🦁'},{w:'monkey',ipa:'/ˈmʌŋ.ki/',vi:'Con khỉ',e:'🐵'}]},
+  {id:'l27',n:27,stage:2,name:'Ending Sounds',letter:'Cuối',sound:'/t d p ɡ/',color:'#FFBE0B',words:[{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'bed',ipa:'/bed/',vi:'Cái giường',e:'🛏️'},{w:'cup',ipa:'/kʌp/',vi:'Cái cốc',e:'☕'},{w:'bag',ipa:'/bæɡ/',vi:'Cái cặp',e:'🎒'},{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'bat',ipa:'/bæt/',vi:'Cây gậy',e:'🏏'}]},
+  {id:'l28',n:28,stage:2,name:'Assessment 2',letter:'KT 2',sound:'/s v k ɒ j ʌ/',color:'#22B573',words:[{w:'sun',ipa:'/sʌn/',vi:'Mặt trời',e:'☀️'},{w:'van',ipa:'/væn/',vi:'Xe tải',e:'🚐'},{w:'queen',ipa:'/kwiːn/',vi:'Nữ hoàng',e:'👸'},{w:'ox',ipa:'/ɒks/',vi:'Con bò tót',e:'🐂'},{w:'yak',ipa:'/jæk/',vi:'Bò Tây Tạng',e:'🐃'},{w:'umbrella',ipa:'/ʌmˈbrel.ə/',vi:'Cái ô',e:'☂️'}]},
+  {id:'l29',n:29,stage:3,name:'Word Family -at',letter:'-at',sound:'/æt/',color:'#8338EC',words:[{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'bat',ipa:'/bæt/',vi:'Cây gậy',e:'🏏'},{w:'rat',ipa:'/ræt/',vi:'Con chuột',e:'🐀'},{w:'hat',ipa:'/hæt/',vi:'Cái mũ',e:'🎩'},{w:'mat',ipa:'/mæt/',vi:'Tấm thảm',e:'🧺'}]},
+  {id:'l30',n:30,stage:3,name:'Word Family -an',letter:'-an',sound:'/æn/',color:'#FF8C42',words:[{w:'pan',ipa:'/pæn/',vi:'Cái chảo',e:'🍳'},{w:'can',ipa:'/kæn/',vi:'Cái lon',e:'🥫'},{w:'fan',ipa:'/fæn/',vi:'Cái quạt',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%20%3Cg%20stroke%3D%22%232b2b3a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M109.0%2064.8%20A62%2062%200%200%200%2096.1%2042.5%20L55.2%2079.3%20A7%207%200%200%201%2056.7%2081.8%20Z%22%20fill%3D%22%23ff6b6b%22%2F%3E%3Cpath%20d%3D%22M96.1%2042.5%20A62%2062%200%200%200%2075.2%2027.4%20L52.8%2077.6%20A7%207%200%200%201%2055.2%2079.3%20Z%22%20fill%3D%22%23ffd93d%22%2F%3E%3Cpath%20d%3D%22M75.2%2027.4%20A62%2062%200%200%200%2050.0%2022.0%20L50.0%2077.0%20A7%207%200%200%201%2052.8%2077.6%20Z%22%20fill%3D%22%234dabf7%22%2F%3E%3Cpath%20d%3D%22M50.0%2022.0%20A62%2062%200%200%200%2024.8%2027.4%20L47.2%2077.6%20A7%207%200%200%201%2050.0%2077.0%20Z%22%20fill%3D%22%2351cf66%22%2F%3E%3Cpath%20d%3D%22M24.8%2027.4%20A62%2062%200%200%200%203.9%2042.5%20L44.8%2079.3%20A7%207%200%200%201%2047.2%2077.6%20Z%22%20fill%3D%22%23ff922b%22%2F%3E%3Cpath%20d%3D%22M3.9%2042.5%20A62%2062%200%200%200%20-9.0%2064.8%20L43.3%2081.8%20A7%207%200%200%201%2044.8%2079.3%20Z%22%20fill%3D%22%23b197fc%22%2F%3E%20%3Cpath%20d%3D%22M109.0%2064.8%20A62%2062%200%200%200%20-9.0%2064.8%22%20fill%3D%22none%22%2F%3E%20%3Cline%20x1%3D%2257.6%22%20y1%3D%2281.5%22%20x2%3D%22109.0%22%20y2%3D%2264.8%22%2F%3E%3Cline%20x1%3D%2255.9%22%20y1%3D%2278.6%22%20x2%3D%2296.1%22%20y2%3D%2242.5%22%2F%3E%3Cline%20x1%3D%2253.3%22%20y1%3D%2276.7%22%20x2%3D%2275.2%22%20y2%3D%2227.4%22%2F%3E%3Cline%20x1%3D%2250.0%22%20y1%3D%2276.0%22%20x2%3D%2250.0%22%20y2%3D%2222.0%22%2F%3E%3Cline%20x1%3D%2246.7%22%20y1%3D%2276.7%22%20x2%3D%2224.8%22%20y2%3D%2227.4%22%2F%3E%3Cline%20x1%3D%2244.1%22%20y1%3D%2278.6%22%20x2%3D%223.9%22%20y2%3D%2242.5%22%2F%3E%3Cline%20x1%3D%2242.4%22%20y1%3D%2281.5%22%20x2%3D%22-9.0%22%20y2%3D%2264.8%22%2F%3E%20%3Cline%20x1%3D%2250%22%20y1%3D%2284%22%20x2%3D%2250%22%20y2%3D%2295%22%2F%3E%20%3Ccircle%20cx%3D%2250%22%20cy%3D%2284%22%20r%3D%225.5%22%20fill%3D%22%232b2b3a%22%2F%3E%20%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'man',ipa:'/mæn/',vi:'Đàn ông',e:'👨'},{w:'van',ipa:'/væn/',vi:'Xe tải',e:'🚐'}]},
+  {id:'l31',n:31,stage:3,name:'Word Family -ap, -ag',letter:'-ap -ag',sound:'/æp æɡ/',color:'#EF476F',words:[{w:'cap',ipa:'/kæp/',vi:'Cái mũ',e:'🧢'},{w:'map',ipa:'/mæp/',vi:'Bản đồ',e:'🗺️'},{w:'nap',ipa:'/næp/',vi:'Ngủ trưa',e:'😴'},{w:'bag',ipa:'/bæɡ/',vi:'Cái cặp',e:'🎒'},{w:'tag',ipa:'/tæɡ/',vi:'Thẻ giá',e:'🏷️'}]},
+  {id:'l32',n:32,stage:3,name:'Word Family -en, -ed',letter:'-en -ed',sound:'/en ed/',color:'#06AED5',words:[{w:'hen',ipa:'/hen/',vi:'Gà mái',e:'🐔'},{w:'pen',ipa:'/pen/',vi:'Cái bút',e:'🖊️'},{w:'ten',ipa:'/ten/',vi:'Số mười',e:'🔟'},{w:'men',ipa:'/men/',vi:'Nhiều người',e:'👬'},{w:'bed',ipa:'/bed/',vi:'Cái giường',e:'🛏️'},{w:'red',ipa:'/red/',vi:'Màu đỏ',e:'🔴'}]},
+  {id:'l33',n:33,stage:3,name:'Word Family -in, -ip',letter:'-in -ip',sound:'/ɪn ɪp/',color:'#FF5A5F',words:[{w:'pin',ipa:'/pɪn/',vi:'Cây ghim',e:'📌'},{w:'bin',ipa:'/bɪn/',vi:'Thùng rác',e:'🗑️'},{w:'win',ipa:'/wɪn/',vi:'Chiến thắng',e:'🏆'},{w:'lip',ipa:'/lɪp/',vi:'Cái môi',e:'👄'},{w:'zip',ipa:'/zɪp/',vi:'Khóa kéo',e:'🤐'},{w:'tip',ipa:'/tɪp/',vi:'Đầu / Mẹo',e:'👆'}]},
+  {id:'l34',n:34,stage:3,name:'Word Family -it, -ig',letter:'-it -ig',sound:'/ɪt ɪɡ/',color:'#3A86FF',words:[{w:'sit',ipa:'/sɪt/',vi:'Ngồi',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2234%22%20y%3D%2218%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23d98b45%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2250%22%20width%3D%2242%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23b9833f%22%2F%3E%3Cpath%20d%3D%22M34%2062%20v24%20M68%2062%20v24%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M68%2018%20v44%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'hit',ipa:'/hɪt/',vi:'Đánh',e:'🥊'},{w:'pit',ipa:'/pɪt/',vi:'Cái hố',e:'🕳️'},{w:'big',ipa:'/bɪɡ/',vi:'To lớn',e:'🐘'},{w:'pig',ipa:'/pɪɡ/',vi:'Con lợn',e:'🐷'},{w:'dig',ipa:'/dɪɡ/',vi:'Đào đất',e:'⛏️'}]},
+  {id:'l35',n:35,stage:3,name:'Word Family -og, -op',letter:'-og -op',sound:'/ɒɡ ɒp/',color:'#FFBE0B',words:[{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'log',ipa:'/lɒɡ/',vi:'Khúc gỗ',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%235a3b22%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2216%22%20y%3D%2238%22%20width%3D%2268%22%20height%3D%2228%22%20rx%3D%2214%22%20fill%3D%22%23b9833f%22%2F%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%2252%22%20rx%3D%228%22%20ry%3D%2214%22%20fill%3D%22%23e3c08a%22%2F%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%2252%22%20rx%3D%224.5%22%20ry%3D%228%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20cx%3D%2278%22%20cy%3D%2252%22%20rx%3D%221.6%22%20ry%3D%223%22%20fill%3D%22%235a3b22%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M22%2044%20h40%20M22%2060%20h40%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'fog',ipa:'/fɒɡ/',vi:'Sương mù',e:'🌫️'},{w:'hop',ipa:'/hɒp/',vi:'Nhảy lò cò',e:'🦘'},{w:'mop',ipa:'/mɒp/',vi:'Lau nhà',e:'🧹'},{w:'top',ipa:'/tɒp/',vi:'Con quay',e:'🌀'}]},
+  {id:'l36',n:36,stage:3,name:'Word Family -ot, -ox',letter:'-ot -ox',sound:'/ɒt ɒks/',color:'#22B573',words:[{w:'pot',ipa:'/pɒt/',vi:'Cái nồi',e:'🍲'},{w:'hot',ipa:'/hɒt/',vi:'Nóng',e:'🔥'},{w:'dot',ipa:'/dɒt/',vi:'Dấu chấm',e:'⚫'},{w:'box',ipa:'/bɒks/',vi:'Chiếc hộp',e:'📦'},{w:'fox',ipa:'/fɒks/',vi:'Con cáo',e:'🦊'}]},
+  {id:'l37',n:37,stage:3,name:'Word Family -ug, -un',letter:'-ug -un',sound:'/ʌɡ ʌn/',color:'#8338EC',words:[{w:'bug',ipa:'/bʌɡ/',vi:'Con bọ',e:'🐛'},{w:'mug',ipa:'/mʌɡ/',vi:'Cái ca',e:'☕'},{w:'hug',ipa:'/hʌɡ/',vi:'Ôm nhau',e:'🤗'},{w:'run',ipa:'/rʌn/',vi:'Chạy',e:'🏃'},{w:'sun',ipa:'/sʌn/',vi:'Mặt trời',e:'☀️'},{w:'bun',ipa:'/bʌn/',vi:'Bánh mì tròn',e:'🥯'}]},
+  {id:'l38',n:38,stage:3,name:'Word Family -ut, -ub',letter:'-ut -ub',sound:'/ʌt ʌb/',color:'#FF8C42',words:[{w:'nut',ipa:'/nʌt/',vi:'Hạt dẻ',e:'🥜'},{w:'cut',ipa:'/kʌt/',vi:'Cắt',e:'✂️'},{w:'hut',ipa:'/hʌt/',vi:'Túp lều',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%235a3b22%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M50%2020%20L84%2050%20H16%20Z%22%20fill%3D%22%238a5a3c%22%2F%3E%3Cpath%20d%3D%22M24%2050%20h52%20v34%20h-52%20Z%22%20fill%3D%22%23cDaA78%22%20fill-opacity%3D%221%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2250%22%20width%3D%2252%22%20height%3D%2234%22%20fill%3D%22%23d9b48a%22%2F%3E%3Crect%20x%3D%2242%22%20y%3D%2262%22%20width%3D%2216%22%20height%3D%2222%22%20rx%3D%222%22%20fill%3D%22%236b4522%22%2F%3E%3Cpath%20d%3D%22M50%2020%20L84%2050%20H16%20Z%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24%2050%20h52%20v34%20h-52%20Z%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'tub',ipa:'/tʌb/',vi:'Bồn tắm',e:'🛁'},{w:'sub',ipa:'/sʌb/',vi:'Tàu ngầm',e:'🚢'}]},
+  {id:'l39',n:39,stage:3,name:'Decodable Sentence 1',letter:'Câu 1',sound:'/æ e/',color:'#EF476F',words:[{w:'a',ipa:'/ə/',vi:'Một',e:'1️⃣'},{w:'fat',ipa:'/fæt/',vi:'Béo',e:'🐖'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'sat',ipa:'/sæt/',vi:'Đã ngồi',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2234%22%20y%3D%2218%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%224%22%20fill%3D%22%23d98b45%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2250%22%20width%3D%2242%22%20height%3D%2212%22%20rx%3D%223%22%20fill%3D%22%23b9833f%22%2F%3E%3Cpath%20d%3D%22M34%2062%20v24%20M68%2062%20v24%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M68%2018%20v44%22%20fill%3D%22none%22%20stroke-width%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'red',ipa:'/red/',vi:'Đỏ',e:'🔴'},{w:'mat',ipa:'/mæt/',vi:'Tấm thảm',e:'🧺'}]},
+  {id:'l40',n:40,stage:3,name:'Decodable Sentence 2',letter:'Câu 2',sound:'/ɪ ɒ ʌ/',color:'#06AED5',words:[{w:'big',ipa:'/bɪɡ/',vi:'To',e:'🐘'},{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'can',ipa:'/kæn/',vi:'Có thể',e:'💪'},{w:'run',ipa:'/rʌn/',vi:'Chạy',e:'🏃'},{w:'hot',ipa:'/hɒt/',vi:'Nóng',e:'🔥'},{w:'sun',ipa:'/sʌn/',vi:'Mặt trời',e:'☀️'}]},
+  {id:'l41',n:41,stage:4,name:'Digraph CH',letter:'Ch',sound:'/tʃ/',color:'#FF5A5F',words:[{w:'chin',ipa:'/tʃɪn/',vi:'Cằm',e:'🧔'},{w:'chop',ipa:'/tʃɒp/',vi:'Chặt',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%234a3524%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%2246%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%2266%22%20rx%3D%224%22%20fill%3D%22%23b9833f%22%2F%3E%3Cpath%20d%3D%22M50%2020%20q22%202%2030%2016%20q-10%2010%20-30%208%20Z%22%20fill%3D%22%23c9ced6%22%2F%3E%3Cpath%20d%3D%22M50%2020%20q22%202%2030%2016%20q-10%2010%20-30%208%20Z%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2020%20l0%2032%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'},{w:'chat',ipa:'/tʃæt/',vi:'Trò chuyện',e:'💬'},{w:'chip',ipa:'/tʃɪp/',vi:'Khoai tây chiên',e:'🍟'},{w:'rich',ipa:'/rɪtʃ/',vi:'Giàu có',e:'🤑'}]},
+  {id:'l42',n:42,stage:4,name:'Digraph SH',letter:'Sh',sound:'/ʃ/',color:'#3A86FF',words:[{w:'ship',ipa:'/ʃɪp/',vi:'Tàu thủy',e:'🚢'},{w:'shop',ipa:'/ʃɒp/',vi:'Cửa hàng',e:'🏪'},{w:'shell',ipa:'/ʃel/',vi:'Vỏ sò',e:'🐚'},{w:'fish',ipa:'/fɪʃ/',vi:'Con cá',e:'🐟'},{w:'dish',ipa:'/dɪʃ/',vi:'Cái đĩa',e:'🍽️'}]},
+  {id:'l43',n:43,stage:4,name:'Digraph TH',letter:'Th',sound:'/θ/ /ð/',color:'#FFBE0B',words:[{w:'thin',ipa:'/θɪn/',vi:'Gầy',e:'📏'},{w:'thick',ipa:'/θɪk/',vi:'Dày',e:'📚'},{w:'thumb',ipa:'/θʌm/',vi:'Ngón tay cái',e:'👍'},{w:'that',ipa:'/ðæt/',vi:'Kia',e:'👉'},{w:'this',ipa:'/ðɪs/',vi:'Đây',e:'👇'}]},
+  {id:'l44',n:44,stage:4,name:'Digraph WH & CK',letter:'Wh Ck',sound:'/w/ /k/',color:'#22B573',words:[{w:'whip',ipa:'/wɪp/',vi:'Cái roi',e:'➰'},{w:'white',ipa:'/waɪt/',vi:'Màu trắng',e:'⬜'},{w:'duck',ipa:'/dʌk/',vi:'Con vịt',e:'🦆'},{w:'lock',ipa:'/lɒk/',vi:'Ổ khóa',e:'🔒'},{w:'sock',ipa:'/sɒk/',vi:'Chiếc tất',e:'🧦'},{w:'clock',ipa:'/klɒk/',vi:'Đồng hồ',e:'🕐'}]},
+  {id:'l45',n:45,stage:4,name:'L-Blends',letter:'Bl Cl Fl',sound:'/bl cl fl/',color:'#8338EC',words:[{w:'black',ipa:'/blæk/',vi:'Màu đen',e:'⬛'},{w:'blue',ipa:'/bluː/',vi:'Màu xanh',e:'🟦'},{w:'clap',ipa:'/klæp/',vi:'Vỗ tay',e:'👏'},{w:'clock',ipa:'/klɒk/',vi:'Đồng hồ',e:'🕐'},{w:'flag',ipa:'/flæɡ/',vi:'Lá cờ',e:'🚩'},{w:'fly',ipa:'/flaɪ/',vi:'Con ruồi / Bay',e:'<img class="wimg" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cg%20stroke%3D%22%232b2b3a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2258%22%20rx%3D%2213%22%20ry%3D%2220%22%20fill%3D%22%233a3f4a%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2234%22%20r%3D%2211%22%20fill%3D%22%23444%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23ff5d5d%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%2232%22%20r%3D%224%22%20fill%3D%22%23ff5d5d%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M50%2044%20q-26%20-14%20-34%202%20q18%2010%2034%206%20Z%22%20fill%3D%22%23cfe3f5%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M50%2044%20q26%20-14%2034%202%20q-18%2010%20-34%206%20Z%22%20fill%3D%22%23cfe3f5%22%20opacity%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M44%2024%20q-6%20-10%20-12%20-12%20M56%2024%20q6%20-10%2012%20-12%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">'}]},
+  {id:'l46',n:46,stage:4,name:'S-Blends',letter:'St Sp Sk',sound:'/st sp sk/',color:'#FF8C42',words:[{w:'star',ipa:'/stɑːr/',vi:'Ngôi sao',e:'⭐'},{w:'stop',ipa:'/stɒp/',vi:'Dừng lại',e:'🛑'},{w:'spot',ipa:'/spɒt/',vi:'Đốm tròn',e:'⚫'},{w:'spoon',ipa:'/spuːn/',vi:'Cái thìa',e:'🥄'},{w:'skip',ipa:'/skɪp/',vi:'Nhảy dây',e:'🤸'},{w:'sky',ipa:'/skaɪ/',vi:'Bầu trời',e:'🌤️'}]},
+  {id:'l47',n:47,stage:4,name:'Reader Theater',letter:'Kịch',sound:'/d k ʃ f ŋ s/',color:'#EF476F',words:[{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'ship',ipa:'/ʃɪp/',vi:'Tàu thủy',e:'🚢'},{w:'fish',ipa:'/fɪʃ/',vi:'Con cá',e:'🐟'},{w:'king',ipa:'/kɪŋ/',vi:'Nhà vua',e:'🤴'},{w:'star',ipa:'/stɑːr/',vi:'Ngôi sao',e:'⭐'}]},
+  {id:'l48',n:48,stage:4,name:'Final Showcase',letter:'🎓',sound:'/æ b k d e f/',color:'#06AED5',words:[{w:'apple',ipa:'/ˈæp.əl/',vi:'Quả táo',e:'🍎'},{w:'ball',ipa:'/bɔːl/',vi:'Quả bóng',e:'⚽'},{w:'cat',ipa:'/kæt/',vi:'Con mèo',e:'🐱'},{w:'dog',ipa:'/dɒɡ/',vi:'Con chó',e:'🐶'},{w:'egg',ipa:'/eɡ/',vi:'Quả trứng',e:'🥚'},{w:'fish',ipa:'/fɪʃ/',vi:'Con cá',e:'🐟'}]},
+];
+const STAGES=['Giai đoạn 1 · Buổi 1–16 · Bảng chữ cái A–O','Giai đoạn 2 · Buổi 17–28 · Chữ P–Z & nguyên âm ngắn','Giai đoạn 3 · Buổi 29–40 · Ghép vần CVC','Giai đoạn 4 · Buổi 41–48 · Blends, Digraphs & Tổng kết'];
+/* ================= Phonics – Bài kiểm tra tổng hợp (bản chạy độc lập) =================
+   • Giọng đọc cố định: Google UK English Female (không cho đổi).
+   • Dùng cố định từ vựng GIAI ĐOẠN 1 (Buổi 1–16, chữ A–O).
+   • 7 phần · 60 câu.  Khi học sinh học thêm, mở rộng ở hàm activeLessons().
+===================================================================================== */
+var $=function(s,r){return (r||document).querySelector(s);};
+function esc(s){return (s==null?'':''+s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,' ');}
+function lev(a,b){a=a||'';b=b||'';var m=a.length,n=b.length,d=[];for(var i=0;i<=m;i++)d[i]=[i];for(var j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){var c=a.charAt(i-1)===b.charAt(j-1)?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);}return d[m][n];}
+function spokenOk(transcript,word){ var w=norm(word).replace(/[^a-z]/g,''); if(!w)return false; var raw=norm(transcript); if(!raw)return false;
+  if(raw.replace(/[^a-z]/g,'')===w)return true; var toks=raw.replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean); var th=w.length<=4?1:2;
+  for(var i=0;i<toks.length;i++){ if(toks[i]===w)return true; if(lev(toks[i],w)<=th)return true; } return raw.indexOf(w)>=0; }
+var activeRecog=null;
+
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+           set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+var RATE=.85;
+
+/* ---------- Dùng cố định GIAI ĐOẠN 1 ---------- */
+var USE_LESSONS=DEFAULT_LESSONS.filter(function(l){return l.n<=21 && l.words.length;});  // Buổi 1–21 (đúng chương trình đã học)
+function activeLessons(){ return USE_LESSONS; }
+function pool(){ return activeLessons().reduce(function(a,l){return a.concat(l.words);},[]); }
+
+/* ---------- Âm thanh nhỏ (đúng/sai) ---------- */
+var AC=null; function actx(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function tone(f,d,type,delay,vol,f2){ var c=actx(); if(!c)return; var t0=c.currentTime+(delay||0);
+  var o=c.createOscillator(),g=c.createGain(); o.type=type||'triangle'; o.frequency.setValueAtTime(f,t0);
+  if(f2)o.frequency.linearRampToValueAtTime(f2,t0+d); g.gain.setValueAtTime(vol||.18,t0);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+d+.02); }
+var sfx={ good:function(){tone(660,.15,'triangle');tone(990,.28,'triangle',.12);},
+          bad:function(){tone(230,.32,'sawtooth',0,.14,140);},
+          pop:function(){tone(420,.1,'square',0,.1,820);},
+          win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.28,'triangle',i*.12,.15);});} };
+
+/* ---------- Đọc tiếng Anh: KHÓA CỨNG giọng Google UK English Female ---------- */
+var voice=null;
+function pickVoice(){ if(!('speechSynthesis' in window))return;
+  var en=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});
+  voice = en.filter(function(v){return v.name==='Google UK English Female';})[0]
+       || en.filter(function(v){return /UK English Female/i.test(v.name);})[0]
+       || en.filter(function(v){return /Google UK/i.test(v.name);})[0]
+       || en.filter(function(v){return /en[-_]GB/i.test(v.lang);})[0]
+       || en[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; [300,800,1500,3000].forEach(function(t){setTimeout(pickVoice,t);}); }
+function say(t,mult){ if(!('speechSynthesis' in window))return; speechSynthesis.cancel();
+  setTimeout(function(){ var u=new SpeechSynthesisUtterance(t); u.lang=voice?voice.lang:'en-GB'; if(voice)u.voice=voice;
+    u.rate=Math.min(1.3,RATE*(mult||1)); u.pitch=1; u.volume=1; speechSynthesis.speak(u); },40); }
+
+/* ---------- Pháo giấy ---------- */
+var COLORS=['#FF5A5F','#3A86FF','#FFBE0B','#22B573','#8338EC','#FB5607'];
+function confetti(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(var i=0;i<70;i++){ (function(){ var c=document.createElement('span'); c.className='confetti';
+    c.style.left=(Math.random()*100)+'vw'; c.style.background=COLORS[Math.random()*COLORS.length|0];
+    c.style.animationDuration=(2+Math.random()*1.6)+'s'; c.style.animationDelay=(Math.random()*.6)+'s';
+    c.style.borderRadius=Math.random()<.5?'50%':'3px'; document.body.appendChild(c); setTimeout(function(){c.remove();},4500); })(); } }
+
+/* ================= Cấu hình 7 phần ·  n = số câu ================= */
+var PARTS=[
+  {ico:'🎧',tb:'#D7F0FF',name:'Nghe từ – Chọn hình đúng',       sub:'Kỹ năng nghe',      ask:'audio',opt:'pic', n:10,q:'Nghe rồi chọn HÌNH đúng'},
+  {ico:'🎧',tb:'#E3E0FF',name:'Nghe từ – Chọn chữ viết đúng',    sub:'Kỹ năng nghe',      ask:'audio',opt:'word',n:10,q:'Nghe rồi chọn CHỮ đúng'},
+  {ico:'🖼️',tb:'#FFE6C7',name:'Nhìn hình – Chọn từ tiếng Anh',   sub:'Từ vựng',           ask:'pic',  opt:'word',n:10,q:'Hình này là từ nào?'},
+  {ico:'📖',tb:'#D8F5E3',name:'Nhìn từ – Chọn nghĩa tiếng Việt', sub:'Từ vựng',           ask:'word', opt:'vi',  n:10,q:'Từ này nghĩa là gì?'},
+  {ico:'💡',tb:'#FFE0EC',name:'Nhìn nghĩa – Chọn từ tiếng Anh',  sub:'Từ vựng',           ask:'vi',   opt:'word',n:10,q:'Nghĩa này là từ nào?'},
+  {ico:'🎤',tb:'#E9F7D6',name:'Nhìn hình & từ – Nói theo',       sub:'Luyện phát âm (mic)',ask:'speakcard',opt:'speak',n:5,q:'Nhìn hình, nghe mẫu rồi NÓI theo'},
+  {ico:'🧩',tb:'#CFF0F5',name:'Nghe từ – Sắp xếp chữ',           sub:'Nghe & ghép chữ',    ask:'audio',opt:'arrange',n:5, q:'Nghe rồi SẮP XẾP các chữ thành từ'},
+  {ico:'✍️',tb:'#FCE1C2',name:'Nhìn nghĩa – Sắp xếp chữ',        sub:'Từ vựng & ghép chữ', ask:'vi',   opt:'arrange',n:5, q:'SẮP XẾP các chữ thành từ tiếng Anh đúng nghĩa'}
+];
+var WEAK_FRAC=0.7;                     // đúng dưới 70% số câu của phần => "cần luyện thêm"
+function weakThresh(n){ return Math.ceil(n*WEAK_FRAC); }
+function totalMax(){ return PARTS.reduce(function(a,p){return a+p.n;},0); }
+var T=null;
+
+function baseWords(){ var seen={},list=[]; pool().forEach(function(w){var k=(w.w||'').toLowerCase(); if(k&&!seen[k]){seen[k]=1;list.push(w);}}); return list; }
+function dispKey(part,w){ return part.opt==='pic'?String(w.e):part.opt==='vi'?String(w.vi):String(w.w).toLowerCase(); }
+function makeQuestions(part){
+  var list=baseWords(), n=part.n, targets=[], bag=shuffle(list);
+  while(targets.length<n){ if(!bag.length){ bag=shuffle(list); if(!bag.length)break; } targets.push(bag.shift()); }
+  if(part.opt==='arrange'||part.opt==='speak') return targets.map(function(t){ return {word:t, opts:[]}; });   // phần sắp xếp / nói: không cần lựa chọn
+  return targets.map(function(t){
+    var others=shuffle(list.filter(function(x){return x.w!==t.w && dispKey(part,x)!==dispKey(part,t);}));
+    if(others.length<3) others=others.concat(shuffle(list.filter(function(x){return x.w!==t.w;})));
+    var ds=[],seen={}; seen[dispKey(part,t)]=1;
+    for(var i=0;i<others.length&&ds.length<3;i++){ var k=dispKey(part,others[i]); if(!seen[k]){seen[k]=1;ds.push(others[i]);} }
+    return {word:t,opts:shuffle([t].concat(ds))};
+  });
+}
+
+/* ================= Điều hướng ================= */
+var app;
+function go(name){ if('speechSynthesis' in window)speechSynthesis.cancel(); window.scrollTo(0,0); SCREENS[name](); }
+var SCREENS={};
+
+/* ---------- TRANG CHỦ ---------- */
+SCREENS.home=function(){
+  var ov=PARTS.map(function(p,i){
+    return '<div class="pv" style="--tb:'+p.tb+'"><div class="ic">'+p.ico+'</div><div><b>Phần '+(i+1)+': '+esc(p.name)+'</b>'
+      +'<span>'+esc(p.sub)+' · '+p.n+' câu</span></div></div>';
+  }).join('');
+  app.innerHTML=
+    '<section class="hero"><div class="brandbar"><span class="cplus">C+</span><div><h1>Bài kiểm tra tổng hợp</h1>'
+    +'<p class="lead">7 phần · '+totalMax()+' câu — kiểm tra kỹ năng nghe và từ vựng cho các bạn lớp bé.</p></div></div>'
+    +'<label class="field"><span>🧒 Tên học sinh (tùy chọn)</span><input id="bkName" class="in" maxlength="40" placeholder="Nhập tên để hiện trên kết quả…" value="'+esc(store.get("bk_name",""))+'"></label>'
+    +'<div class="hintcard">📚 Chỉ dùng từ đã học trong website — <b>Buổi 1–21</b> (chữ A–Z) — '+baseWords().length+' từ.</div>'
+    +'<div class="parts-ov">'+ov+'</div>'
+    +'<div class="start-row"><button class="btn big" id="bkStart">🚀 Bắt đầu làm bài</button></div>'
+    +'<div class="foot">C+ Education · Tiếng Anh cho học sinh Tuyên Quang</div>'
+    +'</section>';
+  var nm=$('#bkName'); if(nm) nm.oninput=function(){ store.set('bk_name', nm.value.trim()); };
+  $('#bkStart').onclick=function(){ actx(); pickVoice();
+    T={ name:(($('#bkName')||{}).value||'').trim(), seq:PARTS.map(function(_,i){return i;}), pos:0,
+        scores:PARTS.map(function(){return null;}), cur:null, curPart:-1, date:new Date().toLocaleDateString('vi-VN') };
+    go('run'); };
+};
+
+function shell(title,bodyHTML){
+  app.innerHTML='<div class="g-head"><button class="btn ghost small" id="back">🏠 Trang chủ</button><h2>'+title+'</h2></div>'+bodyHTML;
+  $('#back').onclick=function(){ if(confirm('Thoát bài kiểm tra và về trang chủ?')) go('home'); };
+}
+
+/* ---------- LÀM BÀI ---------- */
+SCREENS.run=function(){ if(!T){ go('home'); return; } shell('📝 Bài kiểm tra','<div class="wrap" id="bkMount"></div>'); renderQ(); };
+
+function seqProgress(){ var before=0; for(var k=0;k<T.pos;k++) before+=PARTS[T.seq[k]].n;
+  var max=T.seq.reduce(function(a,pi){return a+PARTS[pi].n;},0); return {before:before,max:max}; }
+
+function renderQ(){
+  var mount=$('#bkMount'); if(!mount)return;
+  var pi=T.seq[T.pos], part=PARTS[pi], n=part.n;
+  if(T.curPart!==pi){ T.curPart=pi; T.cur=makeQuestions(part); T.qi=0; T.scores[pi]=0; }
+  if(T.qi>=n){ renderPartDone(mount,pi); return; }
+  var q=T.cur[T.qi], answered=false;
+  var sp=seqProgress(), progTotal=sp.before+T.qi+1, pctBar=Math.round(progTotal/sp.max*100);
+
+  var askInner;
+  if(part.ask==='audio') askInner='<div class="q">'+esc(part.q)+'</div><button class="btn play" id="bkPlay"><span class="big">🔊</span> Nghe lại</button>';
+  else if(part.ask==='pic') askInner='<div class="q">'+esc(part.q)+'</div><div class="emoBig">'+q.word.e+'</div>';
+  else if(part.ask==='word') askInner='<div class="q">'+esc(part.q)+'</div><div class="wordBig">'+esc(q.word.w)+'</div>';
+  else if(part.ask==='speakcard') askInner='<div class="q">'+esc(part.q)+'</div><div class="emoBig">'+q.word.e+'</div><div class="wordBig">'+esc(q.word.w)+'</div>'
+      +'<button class="btn play" id="bkPlay"><span class="big">🔊</span> Nghe mẫu</button>';
+  else askInner='<div class="q">'+esc(part.q)+'</div><div class="viBig">'+esc(q.word.vi)+'</div>';
+
+  var body;
+  if(part.opt==='speak'){
+    body='<div class="speak-wrap"><button class="btn mic" id="mic">🎤 Bấm để nói</button>'
+       +'<div class="heard" id="heard"></div>'
+       +'<div class="speak-alt"><button class="btn ghost small" id="passOk">✅ Cô xác nhận đúng</button>'
+       +'<button class="btn ghost small" id="skip">⏭️ Bỏ qua</button></div></div>';
+  } else if(part.opt==='arrange'){
+    body='<div class="arr-wrap">'
+       + '<div class="slots" id="slots"></div>'
+       + '<div class="tiles" id="tiles" title="Chạm từng chữ để xếp vào ô"></div>'
+       + '<div class="tries" id="tries"></div>'
+       + '<div class="arr-btns"><button class="btn ghost small" id="aclear">↩️ Xếp lại</button>'
+       +   '<button class="btn big" id="tcheck">Kiểm tra ✅</button></div></div>';
+  } else {
+    body='<div class="opts '+(part.opt==='pic'?'pic':'text')+'">'+q.opts.map(function(o,idx){
+      var inner=part.opt==='pic'?'<span class="emo">'+o.e+'</span>':part.opt==='vi'?'<span class="tv">'+esc(o.vi)+'</span>':'<span class="tw">'+esc(o.w)+'</span>';
+      return '<button class="opt" data-i="'+idx+'">'+inner+'</button>';
+    }).join('')+'</div>';
+  }
+
+  mount.innerHTML=
+    '<div class="qhead"><span class="chip" style="--tb:'+part.tb+'">'+part.ico+' Phần '+(pi+1)+': '+esc(part.name)+'</span><span class="count">Câu '+(T.qi+1)+'/'+n+'</span></div>'
+    +'<div class="bar"><i style="width:'+pctBar+'%"></i></div>'
+    +'<div class="ask">'+askInner+'</div>'+body
+    +'<div class="qfoot"><span class="fb" id="fb"></span><button class="btn" id="next" style="display:none">Tiếp theo ➡️</button></div>';
+
+  if(activeRecog){ try{activeRecog.abort();}catch(e){} activeRecog=null; }
+  function play(){ say(q.word.w,.95); }
+  if(part.ask==='audio'){ var pb=$('#bkPlay'); if(pb)pb.onclick=play; setTimeout(play,250); }
+
+  var fb=$('#fb'), next=$('#next');
+  function finishQ(ok,correctAns){
+    if(ok){ T.scores[pi]++; sfx.good(); fb.textContent='🎉 Chính xác!'; fb.className='fb ok'; }
+    else { sfx.bad(); fb.textContent='Đáp án đúng: '+correctAns; fb.className='fb no'; }
+    next.textContent=(T.qi>=n-1)?(T.pos<T.seq.length-1?'Xong phần ➡️':'Xem kết quả 🏁'):'Tiếp theo ➡️';
+    next.style.display='inline-flex'; next.focus();
+  }
+
+  if(part.opt==='speak'){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var micBtn=$('#mic'), heard=$('#heard'), passOk=$('#passOk'), skip=$('#skip'), pb2=$('#bkPlay');
+    if(pb2) pb2.onclick=function(){ say(q.word.w,.9); };
+    function doneSpeak(ok){ if(answered)return; answered=true; if(activeRecog){try{activeRecog.abort();}catch(e){}activeRecog=null;}
+      if(micBtn){ micBtn.disabled=true; micBtn.classList.remove('live'); } finishQ(ok, q.word.w); }
+    if(passOk) passOk.onclick=function(){ doneSpeak(true); };
+    if(skip)   skip.onclick=function(){ doneSpeak(false); };
+    if(!SR){ if(micBtn){ micBtn.disabled=true; micBtn.textContent='🎤 Máy chưa hỗ trợ nghe'; }
+      if(heard){ heard.textContent='Mở bằng Chrome để dùng mic, hoặc bấm “Cô xác nhận đúng”.'; } }
+    else if(micBtn){ micBtn.onclick=function(){ if(answered||micBtn.dataset.on==='1')return;
+      var r=new SR(); activeRecog=r; r.lang='en-GB'; r.interimResults=false; r.maxAlternatives=5; var got=false;
+      micBtn.dataset.on='1'; micBtn.classList.add('live'); micBtn.textContent='🎙️ Đang nghe...'; if(heard){heard.textContent='';heard.className='heard';}
+      r.onresult=function(e){ got=true; var ok=false, texts=[]; var alts=e.results[0];
+        for(var i=0;i<alts.length;i++){ texts.push(alts[i].transcript); if(spokenOk(alts[i].transcript,q.word.w)) ok=true; }
+        if(heard) heard.textContent='Máy nghe: "'+esc(texts[0]||'')+'"';
+        if(ok){ if(heard)heard.className='heard ok'; sfx.good(); doneSpeak(true); } else if(heard){ heard.className='heard no'; } };
+      r.onerror=function(){};
+      r.onend=function(){ micBtn.dataset.on='0'; micBtn.classList.remove('live'); activeRecog=null;
+        if(!answered){ micBtn.textContent='🎤 Nói lại'; if(got && heard && heard.className.indexOf('no')>=0) heard.textContent+=' — chưa khớp, thử lại nhé!'; } };
+      try{ r.start(); }catch(e){ micBtn.dataset.on='0'; micBtn.classList.remove('live'); } }; }
+  } else if(part.opt==='arrange'){
+    var ANS=q.word.w, chars=ANS.split('');
+    var tiles=shuffle(chars.filter(function(c){return c!==' ';})).map(function(ch){return {ch:ch, used:false};});
+    var slots=chars.map(function(c){ return c===' ' ? {gap:true} : {gap:false, ti:-1}; });
+    var slotsEl=$('#slots'), tilesEl=$('#tiles'), triesEl=$('#tries'), chk=$('#tcheck'), clr=$('#aclear');
+    var tries=0, MAXT=3;
+    function nextEmpty(){ for(var i=0;i<slots.length;i++){ if(!slots[i].gap && slots[i].ti<0) return i; } return -1; }
+    function current(){ return slots.map(function(s){ return s.gap?' ':(s.ti>=0?tiles[s.ti].ch:''); }).join(''); }
+    function full(){ return slots.every(function(s){ return s.gap || s.ti>=0; }); }
+    function render(){
+      slotsEl.innerHTML=slots.map(function(s,i){ if(s.gap) return '<span class="slot gap"></span>';
+        var ch=s.ti>=0?tiles[s.ti].ch:''; return '<button class="slot'+(s.ti>=0?' filled':'')+'" data-pos="'+i+'">'+(ch?esc(ch.toUpperCase()):'')+'</button>'; }).join('');
+      tilesEl.innerHTML=tiles.map(function(t,k){ return '<button class="tile'+(t.used?' used':'')+'" data-ti="'+k+'"'+(t.used?' disabled':'')+'>'+esc(t.ch.toUpperCase())+'</button>'; }).join('');
+      [].slice.call(slotsEl.querySelectorAll('.slot[data-pos]')).forEach(function(b){ b.onclick=function(){ if(answered)return; var i=+b.dataset.pos;
+        if(slots[i].ti>=0){ tiles[slots[i].ti].used=false; slots[i].ti=-1; triesEl.textContent=''; render(); } }; });
+      [].slice.call(tilesEl.querySelectorAll('.tile')).forEach(function(b){ b.onclick=function(){ if(answered)return; var k=+b.dataset.ti;
+        if(tiles[k].used)return; var e=nextEmpty(); if(e<0)return; slots[e].ti=k; tiles[k].used=true; triesEl.textContent=''; render(); }; });
+    }
+    function mark(cls){ [].slice.call(slotsEl.querySelectorAll('.slot')).forEach(function(b){ if(b.textContent) b.classList.add(cls); }); }
+    function showAnswer(){ slotsEl.innerHTML=chars.map(function(c){ return c===' '?'<span class="slot gap"></span>':'<span class="slot reveal">'+esc(c.toUpperCase())+'</span>'; }).join(''); tilesEl.innerHTML=''; }
+    function resetTiles(){ slots.forEach(function(s){ if(!s.gap && s.ti>=0){ tiles[s.ti].used=false; s.ti=-1; } }); render(); }
+    function submit(){ if(answered)return;
+      if(!full()){ triesEl.textContent='Hãy xếp đủ các chữ vào ô nhé!'; triesEl.className='tries no'; return; }
+      if(norm(current())===norm(ANS)){ answered=true; mark('ok'); if(chk)chk.style.display='none'; if(clr)clr.style.display='none'; triesEl.textContent=''; finishQ(true, ANS); return; }
+      tries++;
+      if(tries>=MAXT){ answered=true; showAnswer(); if(chk)chk.style.display='none'; if(clr)clr.style.display='none'; triesEl.textContent=''; finishQ(false, ANS); }
+      else { mark('bad'); var left=MAXT-tries; triesEl.textContent='❌ Chưa đúng, thử lại nhé! (còn '+left+' lần)'; triesEl.className='tries no';
+        setTimeout(function(){ if(answered)return; resetTiles(); }, 750); }
+    }
+    if(chk) chk.onclick=submit;
+    if(clr) clr.onclick=function(){ if(answered)return; triesEl.textContent=''; resetTiles(); };
+    render();
+  } else {
+    var btns=[].slice.call(mount.querySelectorAll('.opt'));
+    btns.forEach(function(b){ b.onclick=function(){ if(answered)return; answered=true;
+      var chosen=q.opts[+b.dataset.i], ok=(chosen===q.word);
+      btns.forEach(function(x){ var o=q.opts[+x.dataset.i]; x.classList.add('done'); if(o===q.word)x.classList.add('correct'); else if(x===b)x.classList.add('wrong'); });
+      finishQ(ok, part.opt==='vi'?q.word.vi:q.word.w); }; });
+  }
+  if(next) next.onclick=function(){ T.qi++; renderQ(); };
+}
+
+function renderPartDone(mount,pi){
+  var part=PARTS[pi], sc=T.scores[pi], n=part.n, last=(T.pos>=T.seq.length-1), fr=sc/n;
+  var face=fr>=.9?'🌟':fr>=.7?'😃':fr>=.5?'🙂':'💪';
+  mount.innerHTML='<div class="ask" style="--tb:'+part.tb+'"><div class="emoBig">'+face+'</div>'
+    +'<div class="wordBig" style="font-size:clamp(1.6rem,6vw,2.2rem)">Xong Phần '+(pi+1)+'!</div>'
+    +'<div class="q">'+esc(part.name)+'</div><div class="viBig">'+sc+' / '+n+' câu đúng</div></div>'
+    +'<div class="start-row"><button class="btn big" id="goNext">'+(last?'🏁 Xem kết quả tổng':'➡️ Làm phần tiếp theo')+'</button></div>';
+  $('#goNext').onclick=function(){ if(last)go('result'); else { T.pos++; renderQ(); } };
+}
+
+/* ---------- KẾT QUẢ ---------- */
+SCREENS.result=function(){
+  if(!T){ go('home'); return; }
+  var done=T.scores.map(function(s){return s==null?0:s;});
+  var total=done.reduce(function(a,b){return a+b;},0), max=totalMax(), pct=Math.round(total/max*100);
+  var stars=pct>=90?'🌟🌟🌟':pct>=70?'🌟🌟':pct>=50?'🌟':'⭐';
+  var lv=pct>=90?'Xuất sắc!':pct>=70?'Giỏi lắm!':pct>=50?'Khá rồi!':'Cố lên nhé!';
+  var rows=PARTS.map(function(p,i){ var s=T.scores[i], played=(s!=null); s=s||0; var weak=played&&s<weakThresh(p.n);
+    return '<div class="row'+(weak?' weak':'')+'" style="--tb:'+p.tb+'"><div class="pico">'+p.ico+'</div>'
+      +'<div class="pmid"><div class="pname">Phần '+(i+1)+': '+esc(p.name)+'</div><div class="pmini">'+esc(p.sub)+'</div>'
+      +'<div class="track"><i style="width:'+(s/p.n*100)+'%"></i></div></div>'
+      +'<div class="pright"><span class="psc">'+s+'/'+p.n+'</span>'+(weak?'<span class="tag">🔁 Cần luyện thêm</span>':'<span class="tag ok">👍 Tốt</span>')
+      +'<button class="btn ghost small" data-redo="'+i+'">Làm lại</button></div></div>';
+  }).join('');
+  shell('🏆 Kết quả bài kiểm tra',
+    '<div class="wrap">'
+    +((T.name||T.date)?'<div class="idrow">'+(T.name?'<span>🧒 '+esc(T.name)+'</span>':'')+(T.date?'<span>📅 '+esc(T.date)+'</span>':'')+'</div>':'')
+    +'<div class="scoreBig"><div class="big">'+total+' / '+max+'</div><div class="stars">'+stars+'</div><div class="lv">'+lv+' ('+pct+'%)</div></div>'
+    +'<div class="rows">'+rows+'</div>'
+    +'<div class="note">📸 Chụp màn hình này rồi gửi cho thầy/cô giáo nhé! Nhấn <b>Làm lại</b> ở phần chưa tốt để luyện thêm.</div>'
+    +'<div class="start-row" style="gap:10px"><button class="btn" id="again">🔄 Làm lại cả bài</button><button class="btn ghost" id="home2">🏠 Về trang chủ</button></div>'
+    +'<div class="foot">C+ Education · Phonics Playground</div></div>');
+  confetti(); sfx.win();
+  [].slice.call(document.querySelectorAll('[data-redo]')).forEach(function(b){ b.onclick=function(){
+    var p=+b.dataset.redo; T.seq=[p]; T.pos=0; T.curPart=-1; T.cur=null; T.scores[p]=0; go('run'); }; });
+  $('#again').onclick=function(){ T.seq=PARTS.map(function(_,i){return i;}); T.pos=0; T.curPart=-1; T.cur=null; T.scores=PARTS.map(function(){return null;}); go('run'); };
+  $('#home2').onclick=function(){ go('home'); };
+};
+
+document.addEventListener('DOMContentLoaded',function(){ app=document.getElementById('app'); go('home'); });
+
+</script>
+</body>
+</html>
